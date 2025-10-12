@@ -1,196 +1,190 @@
-# Google Trends Constitution
+# Google Trends Tracker Constitution
 
 <!--
-SYNC IMPACT REPORT - Constitution v1.0.0 (Initial Creation)
-================================================================================
-Version Change: None → 1.0.0
-Type: MINOR (initial constitution establishment)
-Rationale: First formalization of project governance and development principles
+=============================================================================
+SYNC IMPACT REPORT
+=============================================================================
+Version Change: [NEW] → 1.0.0
+  Rationale: Initial constitution establishment for the Google Trends Tracker project
 
 Modified Principles: N/A (initial creation)
-- All principles newly established based on Laravel best practices and project context
-
 Added Sections:
-- Core Principles (5 principles covering Laravel conventions, testing, security, performance, maintainability)
-- Quality Standards (code quality, documentation, error handling)
-- Development Workflow (review process, deployment, monitoring)
-- Governance (amendment procedure, compliance, versioning)
+  - All core principles (I-VII):
+    * I. SOLID Principles (NON-NEGOTIABLE)
+    * II. Controller Design Discipline
+    * III. Component Architecture
+    * IV. Test-First Discipline
+    * V. Service Layer & Contracts
+    * VI. Enums & Type Safety
+    * VII. Observability & Error Handling
+  - Architecture Standards (Data Flow, Storage Strategy, API Integration, Scheduled Tasks)
+  - Development Workflow (Code Quality Gates, Complexity Justification, Technology Constraints)
+  - Governance (Constitution Authority, Amendment Process, Versioning Policy, Compliance Review)
 
-Removed Sections: N/A (initial creation)
+Removed Sections: N/A
 
-Templates Requiring Updates:
-- ✅ plan-template.md - UPDATED: Added detailed Constitution Check with all 5 principles, updated Technical Context with Laravel defaults, updated Project Structure with Laravel-specific directories
-- ✅ spec-template.md - No changes needed: Requirements sections align with functional requirements principle
-- ✅ tasks-template.md - No changes needed: Test-first workflow mentioned, aligns with TDD principle
-- ✅ agent-file-template.md - No changes needed: Technology extraction compatible with Laravel stack
+Templates Status:
+  ✅ .specify/templates/plan-template.md - Updated Constitution Check section with specific gates
+  ✅ .specify/templates/spec-template.md - Reviewed, compatible (user stories, requirements structure aligned)
+  ✅ .specify/templates/tasks-template.md - Reviewed, compatible (test-first approach aligned)
+  ✅ .claude/commands/*.md - Reviewed, no changes needed (no agent-specific references to update)
 
 Follow-up TODOs: None
 
-Created: 2025-10-09
-================================================================================
+Date: 2025-10-12
+=============================================================================
 -->
 
 ## Core Principles
 
-### I. Laravel Conventions & Best Practices
+### I. SOLID Principles (NON-NEGOTIABLE)
 
-**MUST follow Laravel framework conventions and architectural patterns**
+All code MUST adhere to SOLID design principles:
+- **Single Responsibility**: Each class has one reason to change
+- **Open/Closed**: Open for extension, closed for modification
+- **Liskov Substitution**: Subtypes must be substitutable for base types
+- **Interface Segregation**: No client forced to depend on unused methods
+- **Dependency Inversion**: Depend on abstractions, not concretions
 
-- All features MUST adhere to Laravel's MVC (Model-View-Controller) architecture
-- Database interactions MUST use Eloquent ORM or Query Builder (no raw SQL without justification)
-- Routing MUST follow RESTful conventions where applicable
-- Business logic MUST be encapsulated in Service classes or Actions (not Controllers)
-- Controllers MUST remain thin, delegating complex operations to Services
-- Form Requests MUST be used for validation logic (not inline controller validation)
-- Migrations MUST be reversible (include both `up()` and `down()` methods)
-- Configuration values MUST be stored in config files and accessed via `config()` helper
-- Secrets and environment-specific values MUST use `.env` and never be committed
+**Rationale**: SOLID principles ensure maintainable, testable, and scalable code architecture. Given the complexity of web scraping, data transformation, and API integrations, proper separation of concerns is critical.
 
-**Rationale**: Laravel conventions ensure maintainability, team collaboration, and leverage framework optimizations. Deviations create technical debt and confusion.
+### II. Controller Design Discipline
 
-### II. Test-First Development (NON-NEGOTIABLE)
+Controllers MUST follow these rules:
+- Only CRUD methods allowed (index, create, store, show, edit, update, destroy)
+- If another method is needed, create a new controller
+- Single-method controllers MUST use `__invoke()`
+- Complex logic MUST be extracted to Action classes
+- Controllers orchestrate; they do not implement business logic
 
-**Test-Driven Development (TDD) is MANDATORY for all features**
+**Rationale**: Keeps controllers thin, predictable, and easy to test. Action classes provide explicit, reusable, and testable business operations.
 
-- Tests MUST be written BEFORE implementation code
-- Tests MUST fail initially (Red phase)
-- Implementation proceeds only after test failures are verified (Green phase)
-- Refactoring occurs only with passing tests (Refactor phase)
-- Feature Tests MUST cover user-facing workflows using `pest()` or `it()` syntax
-- Unit Tests MUST cover individual class methods and edge cases
-- Integration Tests MUST validate database interactions and third-party service integrations
-- Test coverage SHOULD aim for 80%+ on critical business logic
-- All tests MUST pass before merge to main branch
+### III. Component Architecture
 
-**Rationale**: TDD prevents regressions, documents expected behavior, enables confident refactoring, and reduces debugging time. Non-negotiable because quality and reliability are foundational.
+Livewire components MUST be:
+- Small and isolated (specific UI section, form, widget)
+- Single-purpose (one concern per component)
+- NOT full-page views or monolithic components
+- Performance-conscious (minimize reactive properties)
 
-### III. Security & Data Protection
+**Rationale**: Small components improve performance, readability, reduce complexity, and enable better testing. Large components become maintenance bottlenecks.
 
-**Security MUST be proactive, not reactive**
+### IV. Test-First Discipline
 
-- Authentication MUST use Laravel's built-in systems (Breeze, Sanctum, Passport)
-- Authorization MUST be enforced via Policies and Gates (not inline checks)
-- All user inputs MUST be validated using Form Requests or validation rules
-- SQL injection prevention MUST use parameterized queries (Eloquent/Query Builder)
-- CSRF protection MUST be enabled for all state-changing requests
-- XSS prevention MUST use Blade's `{{ }}` syntax (auto-escaping) or explicit `e()` helper
-- Sensitive data (passwords, tokens) MUST be encrypted at rest
-- API endpoints MUST use rate limiting via middleware
-- Mass assignment vulnerabilities MUST be prevented via `$fillable` or `$guarded` properties
-- Dependencies MUST be regularly updated to patch security vulnerabilities
+Testing requirements:
+- PEST framework MUST be used for all tests
+- Critical paths MUST have contract tests (API responses, scraping outputs)
+- Integration tests MUST cover: CSV parsing, Google Sheets API, scheduled tasks
+- Test structure: `tests/Feature/`, `tests/Unit/`, `tests/Integration/`
+- Tests document expected behavior
 
-**Rationale**: Security breaches damage user trust and project reputation. Proactive security practices are cheaper than incident response.
+**Rationale**: Automated testing prevents regressions in scraping logic, data transformations, and API integrations. Web scraping is fragile; tests catch breakage early.
 
-### IV. Performance & Scalability
+### V. Service Layer & Contracts
 
-**Performance MUST be measurable and optimized**
+Business logic MUST use:
+- Services for complex operations (scraping, data transformation, API calls)
+- Traits for shared behavior (WITH interfaces/contracts)
+- Contracts (interfaces) for dependency injection
+- Avoid fat models; logic belongs in services
 
-- Database queries MUST avoid N+1 problems (use eager loading: `with()`, `load()`)
-- Heavy operations MUST be queued (use Jobs and Queue workers)
-- Response times MUST target <200ms for p95 API requests
-- Database indexes MUST be added for frequently queried columns
-- Caching MUST be implemented for expensive computations (use `cache()` helper)
-- Assets MUST be minified and versioned (use Vite for builds)
-- Pagination MUST be used for large datasets (avoid loading all records)
-- Database transactions MUST be used for multi-step data modifications
-- Background jobs MUST have retry logic and failure handling
+**Rationale**: Services and contracts enable testing with mocks, ensure loose coupling, and provide clear boundaries between layers.
 
-**Rationale**: Poor performance degrades user experience and increases infrastructure costs. Scalability issues compound as usage grows.
+### VI. Enums & Type Safety
 
-### V. Code Maintainability & Documentation
+Type requirements:
+- PHP 8.2+ enums MUST be used for fixed value sets
+- NO database enums allowed
+- Type hints MUST be used on all method signatures
+- Strict types enabled in all PHP files
 
-**Code MUST be self-documenting and maintainable by others**
+**Rationale**: PHP enums provide type safety, IDE support, and refactoring confidence. Database enums are migration nightmares.
 
-- Class and method names MUST clearly describe their purpose (avoid abbreviations)
-- Complex logic MUST include inline comments explaining the "why" (not "what")
-- Public APIs MUST have PHPDoc blocks with `@param`, `@return`, `@throws` annotations
-- Magic numbers MUST be replaced with named constants or config values
-- Code duplication MUST be refactored into reusable methods or classes
-- Feature documentation MUST be created in `docs/` or feature-specific READMEs
-- Database schema changes MUST be documented in migration files with clear naming
-- Breaking changes MUST be documented in CHANGELOG.md
-- Code reviews MUST check for readability and maintainability
+### VII. Observability & Error Handling
 
-**Rationale**: Maintainability determines long-term project velocity. Unclear code creates onboarding friction and increases bug risk.
+All code MUST include:
+- Structured logging for scraping operations (Laravel Log facade)
+- Error context (URL, parameters, response status)
+- Rate limit detection and backoff strategies (429 errors)
+- Failed job tracking (queue failures logged)
+- Debug mode outputs for development troubleshooting
 
-## Quality Standards
+**Rationale**: Web scraping and external APIs are unpredictable. Comprehensive logging enables debugging production issues without reproducing them locally.
 
-### Code Quality
+## Architecture Standards
 
-- PHP code MUST follow PSR-12 coding standards
-- Code MUST pass Laravel Pint formatting checks (`composer pint`)
-- Static analysis SHOULD pass PHPStan/Larastan level 5+ (if configured)
-- No unused imports, variables, or methods (IDE warnings MUST be addressed)
-- Error suppression (`@`) MUST be avoided unless absolutely necessary with justification
-- Dead code MUST be removed (not commented out)
+### Data Flow
+- User Input → Controller → Action/Service → Model → Database
+- External API → Service → Data Transformer → Model → Database
+- Scheduled Task → Action → Service → Queue → Worker → Database
 
-### Documentation
+### Storage Strategy
+- CSV data stored as JSON in database (properly indexed)
+- Files labeled by section and timestamp
+- Use Eloquent casts for JSON columns
+- Soft deletes for projects
 
-- Feature specs MUST exist in `.specify/specs/[###-feature-name]/spec.md`
-- Implementation plans MUST exist in `.specify/specs/[###-feature-name]/plan.md`
-- API contracts MUST be documented (OpenAPI/Swagger or inline PHPDoc)
-- Database schema MUST be documented via migrations and ER diagrams (if complex)
+### API Integration
+- Google Sheets API uses service account: `sheets-writer@invelity-49165.iam.gserviceaccount.com`
+- Credentials stored in `.env`, never committed
+- API calls wrapped in services with retry logic
+- Rate limiting respected (Google Trends 429 prevention)
 
-### Error Handling
-
-- Exceptions MUST be caught and logged appropriately
-- User-facing errors MUST provide helpful messages (not stack traces in production)
-- HTTP status codes MUST be semantically correct (200, 201, 400, 401, 403, 404, 422, 500)
-- Failed jobs MUST log errors and notify developers via configured channels
+### Scheduled Tasks
+- Daily execution at 05:00 for "Running" projects
+- Use Laravel Scheduler, not cron directly
+- Tasks queued (not synchronous)
+- Failed tasks logged and alerted
 
 ## Development Workflow
 
-### Code Review Requirements
+### Code Quality Gates
+1. All PRs MUST pass PEST test suite
+2. Laravel Pint MUST pass (code style)
+3. No direct commits to `master` branch
+4. Action classes required for complex controller logic
 
-- All changes MUST go through pull request review
-- At least one approval required before merge
-- PR descriptions MUST link to feature spec and summarize changes
-- Constitution compliance MUST be verified during review
-- Tests MUST pass in CI/CD pipeline before merge
+### Complexity Justification
+If violating simplicity (e.g., introducing repository pattern, multiple abstraction layers), MUST document:
+- Why the pattern is needed
+- What simpler alternative was rejected and why
+- How it improves maintainability
 
-### Deployment Process
-
-- Deployments MUST use Laravel's deployment best practices (`php artisan optimize`, `php artisan migrate --force`)
-- Environment-specific configuration MUST be managed via `.env` files (not committed)
-- Database migrations MUST be backward-compatible or include rollback procedures
-- Zero-downtime deployment SHOULD be achieved via queue workers and maintenance mode
-- Production deployments MUST be tagged with semantic version numbers
-
-### Monitoring & Observability
-
-- Application logs MUST use Laravel's logging facade (`Log::info()`, `Log::error()`)
-- Errors MUST be tracked via error monitoring service (Sentry, Bugsnag, or similar)
-- Performance metrics SHOULD be collected (response times, queue lengths, cache hit rates)
-- Database query performance MUST be monitored in production (Laravel Telescope or similar)
+### Technology Constraints
+- **PHP**: 8.2+
+- **Laravel**: 12.x
+- **Testing**: PEST
+- **Frontend**: Livewire 3 + Alpine.js + Tailwind CSS 4 + Flowbite
+- **Scraping**: Playwright/Puppeteer (headless browser for JS-rendered content)
+- **Python Integration**: omaralalwi/laravel-py (if Python scripts needed)
 
 ## Governance
 
-### Amendment Procedure
+### Constitution Authority
+- This constitution supersedes all other coding practices and style guides
+- All team members MUST follow these principles
+- All PR reviews MUST verify compliance with core principles
 
-This constitution supersedes all other development practices. Amendments require:
-
-1. **Proposal**: Document proposed change with justification and impact analysis
-2. **Review**: Team discussion and approval (consensus or majority vote)
-3. **Migration Plan**: Update dependent templates, documentation, and existing code
-4. **Versioning**: Increment constitution version following semantic versioning
+### Amendment Process
+1. Propose amendment with rationale in team discussion
+2. Document why change is needed and impact analysis
+3. Require approval from project lead
+4. Update constitution with version bump (semantic versioning)
+5. Update dependent templates and commands
+6. Announce changes to team with migration guidance
 
 ### Versioning Policy
-
-- **MAJOR** (X.0.0): Backward-incompatible principle removals or redefinitions
-- **MINOR** (x.Y.0): New principles added or material expansions to guidance
-- **PATCH** (x.y.Z): Clarifications, wording fixes, non-semantic refinements
+- **MAJOR**: Backward-incompatible governance changes (principle removal/redefinition)
+- **MINOR**: New principle added or section materially expanded
+- **PATCH**: Clarifications, wording fixes, non-semantic refinements
 
 ### Compliance Review
+- All PRs reviewed against constitution principles
+- Constitution violations flagged in PR comments
+- Violations require justification or code changes
 
-- All pull requests MUST verify constitution compliance
-- Violations MUST be justified in `plan.md` Complexity Tracking section
-- Repeated violations trigger architecture review and potential refactoring
-- Constitution updates MUST propagate to all templates and documentation
+### Runtime Guidance
+- For development best practices beyond governance, see project README.md
+- For specific implementation patterns, see .docs/spec_doc.md
 
-### Runtime Development Guidance
-
-For active technology stacks, commands, and recent project changes, refer to the auto-generated guidance file (if configured). This constitution defines the non-negotiable principles; runtime guidance adapts to current project state.
-
----
-
-**Version**: 1.0.0 | **Ratified**: 2025-10-09 | **Last Amended**: 2025-10-09
+**Version**: 1.0.0 | **Ratified**: 2025-10-12 | **Last Amended**: 2025-10-12

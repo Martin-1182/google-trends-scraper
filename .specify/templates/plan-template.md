@@ -17,32 +17,31 @@
   the iteration process.
 -->
 
-**Language/Version**: PHP 8.2+
-**Framework**: Laravel 12.x
-**Primary Dependencies**: Laravel Breeze (authentication), Laravel Sail (Docker), Pest PHP (testing)
-**Storage**: MySQL/MariaDB via Eloquent ORM
-**Testing**: Pest PHP (feature tests, unit tests, integration tests)
-**Target Platform**: Web (browser-based), Docker containers for development
-**Project Type**: Web application (Laravel MVC)
-**Performance Goals**: <200ms p95 response time for API/web requests
-**Constraints**: PSR-12 compliance, Laravel conventions, TDD workflow
-**Scale/Scope**: [domain-specific, e.g., 10k users, 100 endpoints or NEEDS CLARIFICATION]
+**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
+**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Verify compliance with `.specify/memory/constitution.md` principles:
+Based on `.specify/memory/constitution.md`:
 
-- **I. Laravel Conventions**: Does feature follow MVC, use Eloquent/Query Builder, thin controllers, Form Requests?
-- **II. Test-First Development (NON-NEGOTIABLE)**: Are tests planned before implementation? Red-Green-Refactor workflow?
-- **III. Security & Data Protection**: Authentication via Laravel's built-in systems? Input validation? CSRF/XSS prevention?
-- **IV. Performance & Scalability**: N+1 query prevention? Heavy operations queued? Caching planned? <200ms p95 target?
-- **V. Code Maintainability**: Clear naming? Documentation planned? PHPDoc annotations? No code duplication?
-
-**Quality Standards**: PSR-12 compliance? Laravel Pint formatting? Proper error handling with HTTP codes?
-
-**Violations**: If any principle is violated, document in Complexity Tracking section with justification.
+- [ ] **SOLID Principles**: Design adheres to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
+- [ ] **Controller Design**: Only CRUD methods; single-method controllers use `__invoke()`; complex logic extracted to Action classes
+- [ ] **Component Architecture**: Livewire components are small, isolated, single-purpose (not full-page views)
+- [ ] **Test-First**: PEST tests planned for critical paths, contract tests, integration tests
+- [ ] **Service Layer**: Business logic uses Services with Contracts/interfaces; traits use interfaces
+- [ ] **Enums & Type Safety**: PHP 8.2+ enums used; type hints on all methods; strict types enabled
+- [ ] **Observability**: Structured logging planned; error context; rate limit handling; failed job tracking
+- [ ] **Architecture Standards**: Data flow follows User→Controller→Action/Service→Model pattern
+- [ ] **Technology Constraints**: PHP 8.2+, Laravel 12.x, PEST, Livewire 3, Tailwind 4, Flowbite
 
 ## Project Structure
 
@@ -67,51 +66,7 @@ specs/[###-feature]/
 -->
 
 ```
-# [REMOVE IF UNUSED] Option 1: Laravel Web Application (DEFAULT for this project)
-app/
-├── Http/
-│   ├── Controllers/      # Thin controllers (delegate to Services)
-│   ├── Requests/         # Form Request validation classes
-│   └── Middleware/       # Custom middleware
-├── Models/               # Eloquent models
-├── Services/             # Business logic layer
-├── Policies/             # Authorization policies
-└── Jobs/                 # Queueable jobs
-
-resources/
-├── views/                # Blade templates
-└── js/                   # Frontend JavaScript (Vite)
-
-routes/
-├── web.php               # Web routes
-├── api.php               # API routes
-└── console.php           # Artisan commands
-
-database/
-├── migrations/           # Database migrations (reversible)
-├── seeders/              # Database seeders
-└── factories/            # Model factories for testing
-
-tests/
-├── Feature/              # Feature tests (user-facing workflows)
-├── Unit/                 # Unit tests (individual classes)
-└── Integration/          # Integration tests (DB, third-party services)
-
-# [REMOVE IF UNUSED] Option 2: API-Only Laravel Application
-app/
-├── Http/
-│   ├── Controllers/Api/  # API controllers
-│   ├── Requests/         # Form Request validation
-│   └── Resources/        # API resources (JSON transformers)
-├── Models/               # Eloquent models
-├── Services/             # Business logic
-└── Jobs/                 # Background jobs
-
-tests/
-├── Feature/Api/          # API feature tests
-└── Unit/                 # Unit tests
-
-# [REMOVE IF UNUSED] Option 3: Single project (Non-Laravel)
+# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
 src/
 ├── models/
 ├── services/
@@ -122,6 +77,28 @@ tests/
 ├── contract/
 ├── integration/
 └── unit/
+
+# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+backend/
+├── src/
+│   ├── models/
+│   ├── services/
+│   └── api/
+└── tests/
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── services/
+└── tests/
+
+# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
+api/
+└── [same as backend above]
+
+ios/ or android/
+└── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
 **Structure Decision**: [Document the selected structure and reference the real
